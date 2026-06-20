@@ -1,0 +1,1860 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animasyon Takip</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="library.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-primary: #f5f7fa; --bg-secondary: #ffffff; --bg-card: #ffffff; --bg-hover: #f0f2f5;
+  --accent: #e94560; --accent-light: #ff6b81; --accent-soft: #ffe0e6;
+  --text-primary: #1a1a2e; --text-secondary: #4a4a6a; --text-muted: #8a8a9a;
+  --border: #e0e0e8; --shadow: 0 2px 12px rgba(0,0,0,0.08); --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+  --success: #00b894; --success-soft: #e0f7f3; --warning: #fdcb6e; --warning-soft: #fff5e0;
+  --danger: #ff4757; --danger-soft: #ffe0e3; --star-active: #f39c12; --star-inactive: #d0d0d8;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+
+/* GIRIS */
+.login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
+.login-box { background: var(--bg-secondary); border-radius: 24px; padding: 50px 40px; max-width: 500px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.3); text-align: center; }
+.login-logo { font-size: 60px; margin-bottom: 10px; }
+.login-title { font-size: 28px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+.login-subtitle { color: var(--text-muted); font-size: 15px; margin-bottom: 30px; }
+.login-input { width: 100%; padding: 15px 20px; border: 2px solid var(--border); border-radius: 14px; font-family: 'Inter', sans-serif; font-size: 16px; margin-bottom: 20px; transition: all 0.3s; text-align: center; }
+.login-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1); }
+.login-btn { width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 14px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-bottom: 15px; }
+.login-btn:hover { background: var(--accent-light); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3); }
+.login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.login-divider { display: flex; align-items: center; gap: 15px; margin: 20px 0; color: var(--text-muted); font-size: 14px; }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.file-list { text-align: left; max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 15px; }
+.file-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+.file-item:hover { background: var(--bg-hover); }
+.file-item.selected { background: var(--accent-soft); border-color: var(--accent); }
+.file-icon { font-size: 24px; }
+.file-info { flex: 1; }
+.file-name { font-weight: 600; font-size: 14px; }
+.file-meta { font-size: 12px; color: var(--text-muted); }
+.hidden { display: none !important; }
+
+/* ANA UYGULAMA */
+.header { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 15px 0; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.header-content { max-width: 1400px; margin: 0 auto; padding: 0 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 24px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.user-badge { background: var(--accent-soft); color: var(--accent); padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; border: 1px solid #ffd0d8; }
+.stats-bar { display: flex; gap: 30px; font-size: 14px; }
+.stat-item { text-align: center; }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+.stat-label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+.container { max-width: 1400px; margin: 0 auto; padding: 30px; }
+.controls { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
+.btn { padding: 12px 24px; border: none; border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 8px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+.btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.25); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233, 69, 96, 0.35); }
+.btn-secondary { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-secondary:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--accent); color: var(--accent); }
+.btn-success { background: var(--success); color: white; box-shadow: 0 4px 15px rgba(0, 184, 148, 0.25); }
+.btn-success:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 184, 148, 0.35); }
+.btn-warning { background: var(--warning); color: #333; box-shadow: 0 4px 15px rgba(253, 203, 110, 0.25); }
+.btn-warning:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(253, 203, 110, 0.35); }
+.search-box { flex: 1; min-width: 250px; position: relative; }
+.search-box input { width: 100%; padding: 12px 20px 12px 45px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 14px; transition: all 0.3s ease; box-shadow: var(--shadow); }
+.search-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1), var(--shadow); }
+.search-box::before { content: ">"; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: 0.6; }
+.filter-select { padding: 12px 20px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.3s ease; box-shadow: var(--shadow); }
+.filter-select:focus { outline: none; border-color: var(--accent); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
+.modal-overlay.active { display: flex; }
+.modal { background: var(--bg-secondary); border-radius: 20px; border: 1px solid var(--border); max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2); }
+.modal-header { padding: 25px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-size: 22px; font-weight: 800; color: var(--text-primary); }
+.modal-close { background: none; border: none; color: var(--text-muted); font-size: 28px; cursor: pointer; transition: all 0.3s; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.modal-close:hover { color: var(--accent); background: var(--bg-hover); }
+.modal-body { padding: 30px; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
+.form-input, .form-textarea, .form-select { width: 100%; padding: 12px 16px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 14px; transition: all 0.3s ease; }
+.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1); }
+.form-textarea { resize: vertical; min-height: 100px; }
+
+/* YILDIZ SISTEMI - DUZELTILMIS */
+.rating-section { background: var(--bg-primary); border-radius: 15px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
+.rating-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.rating-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 8px 0; }
+.rating-item:last-child { margin-bottom: 0; }
+.rating-name { font-weight: 600; font-size: 14px; color: var(--text-secondary); }
+.rating-stars { display: flex; gap: 4px; }
+.star-btn { background: none; border: none; font-size: 24px; cursor: pointer; transition: all 0.2s ease; padding: 2px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; filter: grayscale(100%) opacity(0.25); transform: scale(0.85); }
+.star-btn:hover { filter: grayscale(0%) opacity(1); transform: scale(1.15); background: var(--accent-soft); }
+.star-btn.active { filter: grayscale(0%) opacity(1); transform: scale(1); text-shadow: 0 0 8px rgba(243, 156, 18, 0.4); }
+.star-btn.active:hover { transform: scale(1.15); background: transparent; }
+.overall-rating { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 2px solid var(--border); margin-top: 10px; }
+.overall-label { font-size: 16px; font-weight: 700; color: var(--accent); }
+.overall-value { font-size: 36px; font-weight: 800; color: var(--accent); }
+
+/* ANIME KARTLARI */
+.anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 25px; }
+.anime-card { background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; transition: all 0.3s ease; position: relative; box-shadow: var(--shadow); }
+.anime-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: var(--accent); }
+.anime-card-header { padding: 20px 25px; background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%); border-bottom: 1px solid var(--border); }
+.anime-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); line-height: 1.3; }
+.anime-meta { display: flex; gap: 15px; font-size: 13px; color: var(--text-muted); font-weight: 500; flex-wrap: wrap; }
+.anime-meta span { display: flex; align-items: center; gap: 5px; }
+.anime-card-body { padding: 20px 25px; }
+.anime-ratings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
+.rating-detail { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 10px; background: var(--bg-primary); border-radius: 8px; }
+.rating-detail-name { color: var(--text-muted); font-weight: 500; }
+.rating-detail-value { font-weight: 700; color: var(--star-active); }
+.anime-overall { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 15px; background: linear-gradient(135deg, var(--accent-soft) 0%, #fff0f3 100%); border-radius: 12px; margin-bottom: 15px; border: 1px solid #ffd0d8; }
+.anime-overall-label { font-size: 14px; font-weight: 700; color: var(--accent); }
+.anime-overall-score { font-size: 32px; font-weight: 800; color: var(--accent); }
+.anime-comment { font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-height: 80px; overflow: hidden; position: relative; background: var(--bg-primary); padding: 12px; border-radius: 10px; font-style: italic; }
+.anime-comment.expanded { max-height: none; }
+.anime-card-footer { padding: 15px 25px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--bg-primary); }
+.anime-date { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.card-actions { display: flex; gap: 8px; }
+.btn-icon { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 8px; border-radius: 8px; transition: all 0.3s; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.btn-icon:hover { background: var(--bg-hover); transform: scale(1.1); }
+.btn-icon.edit:hover { color: var(--warning); border-color: var(--warning); background: var(--warning-soft); }
+.btn-icon.delete:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+
+/* EMPTY */
+.empty-state { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+.empty-icon { font-size: 80px; margin-bottom: 20px; opacity: 0.4; }
+.empty-title { font-size: 24px; font-weight: 700; margin-bottom: 10px; color: var(--text-secondary); }
+.empty-text { font-size: 16px; max-width: 400px; margin: 0 auto; }
+
+/* SCORE */
+.score-excellent { color: var(--success) !important; }
+.score-good { color: #3498db !important; }
+.score-average { color: var(--warning) !important; }
+.score-bad { color: var(--danger) !important; }
+
+/* STATUS */
+.status-badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-izleniyor { background: #e0f7f3; color: var(--success); }
+.status-tamamlandi { background: #e0e8ff; color: #5b7cff; }
+.status-beklemede { background: var(--warning-soft); color: #b08d2b; }
+.status-birakildi { background: var(--danger-soft); color: var(--danger); }
+
+/* TOAST */
+.toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+.toast { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 15px 20px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-hover); animation: slideIn 0.3s ease; min-width: 300px; }
+.toast.success { border-left: 4px solid var(--success); }
+.toast.error { border-left: 4px solid var(--danger); }
+.toast.info { border-left: 4px solid #3498db; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.toast-icon { font-size: 20px; }
+.toast-message { font-weight: 600; color: var(--text-primary); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header-content { flex-direction: column; text-align: center; }
+  .stats-bar { width: 100%; justify-content: center; }
+  .anime-grid { grid-template-columns: 1fr; }
+  .controls { flex-direction: column; width: 100%; }
+  .search-box { width: 100%; }
+  .login-box { padding: 30px 20px; }
+  .star-btn { font-size: 20px; width: 28px; height: 28px; }
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.anime-card { animation: fadeIn 0.5s ease forwards; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* SEKMELER (TABS) */
+.tabs { display: flex; gap: 8px; max-width: 1400px; margin: 0 auto; padding: 15px 30px 0; flex-wrap: wrap; }
+.tab-btn { padding: 12px 24px; border: none; background: transparent; color: var(--text-secondary); font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 12px 12px 0 0; transition: all 0.25s; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
+.tab-btn:hover { color: var(--accent); background: var(--bg-hover); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--bg-secondary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+/* KESIF / ONERI SAYFASI */
+.discover-hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 24px; padding: 35px 30px; margin-bottom: 30px; color: white; text-align: center; box-shadow: var(--shadow-hover); }
+.discover-hero h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.discover-hero p { font-size: 15px; opacity: 0.9; }
+.discover-section { background: var(--bg-secondary); border-radius: 20px; border: 1px solid var(--border); padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow); }
+.discover-section-title { font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 5px; display: flex; align-items: center; gap: 10px; }
+.discover-section-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { padding: 10px 18px; border-radius: 30px; border: 2px solid var(--border); background: var(--bg-primary); color: var(--text-secondary); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(233,69,96,0.15); }
+.chip.purple:hover { border-color: #764ba2; color: #764ba2; box-shadow: 0 4px 12px rgba(118,75,162,0.2); }
+.chip.green:hover { border-color: var(--success); color: var(--success); box-shadow: 0 4px 12px rgba(0,184,148,0.2); }
+.discover-select { padding: 11px 16px; border-radius: 30px; border: 2px solid var(--border); background: var(--bg-primary); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.discover-select:focus { outline: none; border-color: var(--accent); }
+
+/* ONERI SONUC KARTI */
+.suggestion-result { margin-top: 20px; }
+.suggest-card { background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%); border: 2px solid var(--accent); border-radius: 20px; padding: 28px; text-align: center; animation: popIn 0.4s ease; box-shadow: var(--shadow-hover); }
+@keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+.suggest-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+.suggest-name { font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; line-height: 1.3; }
+.suggest-meta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+.suggest-meta span { background: var(--bg-secondary); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.suggest-desc { font-size: 14px; color: var(--text-secondary); font-style: italic; max-width: 600px; margin: 0 auto 20px; line-height: 1.6; }
+.suggest-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.suggest-empty { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
+
+/* MINI OYUN: BU MU SU MU (Bracket / Karsilastirma) */
+.vs-arena { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+.vs-card { flex: 1; min-width: 220px; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.25s; display: flex; flex-direction: column; justify-content: center; }
+.vs-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--shadow-hover); background: var(--accent-soft); }
+.vs-card .vs-name { font-size: 19px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+.vs-card .vs-info { font-size: 13px; color: var(--text-muted); }
+.vs-divider { display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: var(--accent); padding: 0 20px; }
+.vs-winner-box { text-align: center; padding: 20px; }
+
+/* COIN FLIP / KARAR VERICI */
+.decision-display { text-align: center; padding: 25px; background: var(--bg-primary); border-radius: 16px; border: 1px solid var(--border); margin-top: 18px; min-height: 80px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+
+/* ===== DARK MODE ===== */
+body.dark {
+  --bg-primary: #0d0d1a; --bg-secondary: #1a1a2e; --bg-card: #1a1a2e; --bg-hover: #252540;
+  --accent: #ff6b81; --accent-light: #ff8fa3; --accent-soft: #2a1530;
+  --text-primary: #e8e8f0; --text-secondary: #b0b0c8; --text-muted: #707090;
+  --border: #2a2a45; --shadow: 0 2px 12px rgba(0,0,0,0.4); --shadow-hover: 0 8px 30px rgba(0,0,0,0.5);
+  --success: #00d2a0; --success-soft: #0a2a22; --warning: #f0c040; --warning-soft: #2a2210;
+  --danger: #ff6b6b; --danger-soft: #2a1018; --star-active: #f0c040; --star-inactive: #404050;
+}
+body.dark .login-screen { background: linear-gradient(135deg, #1a1a2e 0%, #252540 100%); }
+body.dark .discover-hero { background: linear-gradient(135deg, #1a1a2e 0%, #2a1530 100%); }
+body.dark .anime-overall { background: linear-gradient(135deg, var(--accent-soft) 0%, #1a0a10 100%); border-color: #3a2040; }
+body.dark .user-badge { border-color: #3a2040; }
+body.dark .login-box { box-shadow: 0 25px 60px rgba(0,0,0,0.6); }
+body.dark .modal { box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+body.dark .status-izleniyor { background: #0a2a22; color: var(--success); }
+body.dark .status-tamamlandi { background: #10182a; color: #8090ff; }
+body.dark .status-beklemede { background: #2a2210; color: var(--warning); }
+body.dark .status-birakildi { background: #2a1018; color: var(--danger); }
+
+/* ===== RAPOR ===== */
+.report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 25px; }
+.report-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); transition: all 0.3s; }
+.report-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.report-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.report-card-icon { font-size: 28px; }
+.report-card-title { font-weight: 700; font-size: 15px; color: var(--text-secondary); }
+.report-card-value { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 4px; }
+.report-card-sub { font-size: 12px; color: var(--text-muted); }
+.report-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.report-row:last-child { border-bottom: none; }
+.report-row-name { color: var(--text-secondary); font-weight: 500; }
+.report-row-value { font-weight: 700; color: var(--text-primary); }
+.report-bar-bg { height: 6px; background: var(--bg-primary); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.report-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.6s ease; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.report-table th { text-align: left; padding: 10px 12px; font-weight: 700; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); }
+.report-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.report-table tr:hover td { background: var(--bg-hover); }
+.report-section-note { text-align: center; padding: 40px; color: var(--text-muted); font-size: 15px; }
+
+/* ===== ELO SAVASI ===== */
+.elo-rank { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.elo-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border); font-size: 14px; }
+.elo-rank-num { font-weight: 800; color: var(--accent); min-width: 28px; }
+.elo-name { flex: 1; font-weight: 600; }
+.elo-score { font-weight: 700; color: var(--text-muted); font-size: 13px; }
+.elo-vs-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 10; }
+.elo-progress { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+.elo-stats { display: flex; gap: 20px; justify-content: center; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+
+/* ===== SIHRBAZ (Bugun Ne Izlesem) ===== */
+.wizard-step { text-align: center; padding: 10px 0; }
+.wizard-question { font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 20px; }
+.wizard-options { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.wizard-opt { padding: 14px 28px; border-radius: 16px; border: 2px solid var(--border); background: var(--bg-primary); font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); }
+.wizard-opt:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(233,69,96,0.15); }
+.wizard-opt:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.wizard-result { margin-top: 20px; }
+.wizard-back { margin-top: 16px; font-size: 13px; color: var(--text-muted); cursor: pointer; display: inline-block; }
+.wizard-back:hover { color: var(--accent); }
+
+/* ===== STUDYO TAMAMLAMA ===== */
+.completion-pick { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.completion-pick select { flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg-primary); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.completion-pick select:focus { outline: none; border-color: var(--accent); }
+.completion-progress { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--bg-primary); border-radius: 12px; margin-bottom: 16px; }
+.completion-pct { font-size: 36px; font-weight: 800; color: var(--accent); }
+.completion-text { flex: 1; font-size: 14px; color: var(--text-secondary); }
+.completion-text strong { color: var(--text-primary); }
+.completion-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.completion-chip { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.completion-chip.watched { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+.completion-chip.missing { background: var(--bg-primary); color: var(--text-muted); border: 1px solid var(--border); }
+.completion-chip.missing:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* ===== PARTICLE / TEMATIK EFECT ===== */
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes pulse-glow { 0%,100% { box-shadow: 0 0 8px rgba(233,69,96,0.2); } 50% { box-shadow: 0 0 20px rgba(233,69,96,0.4); } }
+.report-card:first-child .report-card-value { animation: pulse-glow 2s ease-in-out infinite; }
+.suggest-card { position: relative; overflow: hidden; }
+.suggest-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, var(--accent-soft), transparent, transparent); animation: rotateGlow 6s linear infinite; opacity: 0.08; }
+@keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.suggest-card > * { position: relative; z-index: 1; }
+
+@media (max-width: 768px) {
+  .tabs { padding: 10px 15px 0; }
+  .tab-btn { padding: 10px 16px; font-size: 14px; }
+  .vs-divider { width: 100%; padding: 12px 0; }
+  .report-grid { grid-template-columns: 1fr 1fr; }
+  .report-card-value { font-size: 26px; }
+  .modal { max-height: 100vh; border-radius: 16px 16px 0 0; max-width: 100%; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal-overlay.active { align-items: flex-end; }
+  .anime-grid { grid-template-columns: 1fr; }
+  .controls { flex-direction: column; width: 100%; }
+  .search-box { width: 100%; }
+  .login-box { padding: 30px 20px; }
+  .star-btn { font-size: 20px; width: 28px; height: 28px; }
+  .completion-pick { flex-direction: column; }
+  .wizard-opt { width: 100%; text-align: center; }
+}
+@media (max-width: 480px) {
+  .report-grid { grid-template-columns: 1fr; }
+  .header-content { flex-direction: column; text-align: center; gap: 8px; }
+  .stats-bar { gap: 16px; }
+  .stat-value { font-size: 18px; }
+  .discover-hero { padding: 24px 16px; }
+  .discover-hero h2 { font-size: 22px; }
+  .container { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- GIRIS EKRANI -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">YZ</div>
+    <div class="login-title">Animasyon Takip</div>
+    <div class="login-subtitle">Yeni liste olustur veya kayitli listeni ac</div>
+    <input type="text" class="login-input" id="login-username" placeholder="Kullanici adiniz (ornek: Veli)" maxlength="20" autocomplete="off">
+    <button class="login-btn" id="btn-new-list" onclick="createNewList()">+ Yeni Liste Olustur</button>
+    <div class="login-divider">veya</div>
+    <button class="login-btn" id="btn-open-file" style="background: var(--success);" onclick="openExistingFile()">&gt; Kayitli Listeyi Ac (.json)</button>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;">Daha once kaydettigin <b>_listesi.json</b> dosyasini secersen, uygulama icindeki "Kaydet" butonu o dosyanin uzerine yazacaktir.</p>
+    <input type="file" id="manual-import" class="hidden" accept=".json" onchange="manualImport(this)">
+  </div>
+</div>
+
+<!-- ANA UYGULAMA -->
+<div id="main-app" class="hidden">
+  <header class="header">
+    <div class="header-content">
+      <div class="logo-area">
+        <div class="logo"><span>AT</span><span>Animasyon Takip</span></div>
+        <div class="user-badge" id="user-badge">Kullanici</div>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-item"><div class="stat-value" id="total-count">0</div><div class="stat-label">Toplam</div></div>
+        <div class="stat-item"><div class="stat-value" id="avg-score">0</div><div class="stat-label">Ortalama</div></div>
+        <div class="stat-item"><div class="stat-value" id="best-score">0</div><div class="stat-label">En Yuksek</div></div>
+      </div>
+      <button class="btn btn-secondary" id="dark-toggle" onclick="toggleDark()" style="padding:8px 16px;font-size:13px;border-radius:30px;" title="Gece/Gunduz modu">&#127769; Karanlik</button>
+    </div>
+  </header>
+
+  <!-- SEKMELER -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-btn-list" onclick="switchTab('list')"><span>&#9776;</span> Listem</button>
+    <button class="tab-btn" id="tab-btn-discover" onclick="switchTab('discover')"><span>&#10024;</span> Kesfet &amp; Oyun</button>
+    <button class="tab-btn" id="tab-btn-report" onclick="switchTab('report')"><span>&#128202;</span> Rapor</button>
+  </div>
+
+  <div class="container">
+    <!-- ========== SEKME: LISTEM ========== -->
+    <div class="tab-content active" id="tab-list">
+    <div class="controls">
+      <button class="btn btn-primary" onclick="openLibrary()"><span>+</span> Kutuphaneden Ekle</button>
+      <button class="btn btn-secondary" onclick="openModal()"><span>+</span> Elle Yeni Ekle</button>
+      <div class="search-box"><input type="text" id="search-input" placeholder="Animasyon ara..." oninput="filterAnime()" autocomplete="off"></div>
+      <select class="filter-select" id="sort-select" onchange="sortAnime()">
+        <option value="newest">En Yeni</option>
+        <option value="highest">En Yuksek Puan</option>
+        <option value="lowest">En Dusuk Puan</option>
+        <option value="name">Isim (A-Z)</option>
+      </select>
+    </div>
+    <div class="controls" style="margin-top: -10px;">
+      <button class="btn btn-success" onclick="saveData()"><span>&#128190;</span> Kaydet</button>
+      <button class="btn btn-secondary" onclick="backToLogin()"><span>&lt;</span> Cikis / Liste Degistir</button>
+    </div>
+    <div id="anime-list" class="anime-grid">
+      <div class="empty-state" style="grid-column: 1/-1;">
+        <div class="empty-icon">+</div>
+        <div class="empty-title">Heniz animasyon eklenmemis</div>
+        <div class="empty-text">"Kutuphaneden Ekle" butonuna tiklayarak baslayabilirsiniz.</div>
+      </div>
+    </div>
+    </div>
+
+    <!-- ========== SEKME: KESFET & ONER ========== -->
+    <div class="tab-content" id="tab-discover">
+      <div class="discover-hero">
+        <h2>&#10024; Ne Izlesem?</h2>
+        <p>Karar veremiyorsan, senin yerine biz se&ccedil;elim! Asagidaki butonlarla rastgele oneri al.</p>
+      </div>
+
+      <!-- LISTEDEN ONER -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#9733; Kendi Listenden Oner</div>
+        <div class="discover-section-desc">Listene ekledigin animasyonlardan rastgele birini onerir. "Ne izlesem?" derken ideal.</div>
+        <div class="chip-row">
+          <button class="chip" onclick="suggestFromList('all')">&#127922; Tamamen Rastgele</button>
+          <button class="chip green" onclick="suggestFromList('beklemede')">&#9203; Izlenecekler (Beklemede)</button>
+          <button class="chip" onclick="suggestFromList('izleniyor')">&#9654; Izlediklerim</button>
+          <button class="chip" onclick="suggestFromList('top')">&#128081; En Yuksek Puanlilarimdan</button>
+          <select class="discover-select" id="list-type-suggest" onchange="if(this.value)suggestFromListType(this.value)">
+            <option value="">Ture gore...</option>
+            <option value="Movie">Film</option>
+            <option value="Series">TV Serisi</option>
+            <option value="OVA">OVA</option>
+            <option value="ONA">ONA</option>
+          </select>
+        </div>
+        <div class="suggestion-result" id="result-list"></div>
+      </div>
+
+      <!-- KUTUPHANEDEN ONER -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#128218; Kutuphaneden Yeni Kesfet</div>
+        <div class="discover-section-desc">20.000+ animasyon iceren kutuphaneden, listende OLMAYAN yeni bir yapim onerir.</div>
+        <div class="chip-row" style="margin-bottom:14px;">
+          <button class="chip purple" onclick="suggestFromLibrary({})">&#127922; Tamamen Rastgele</button>
+          <button class="chip purple" onclick="suggestFromLibrary({type:'Movie'})">&#127916; Rastgele Film</button>
+          <button class="chip purple" onclick="suggestFromLibrary({type:'Series'})">&#128250; Rastgele TV Serisi</button>
+          <button class="chip purple" onclick="suggestFromLibrary({type:'OVA'})">&#128253; Rastgele OVA</button>
+          <button class="chip purple" onclick="suggestFromLibrary({type:'ONA'})">&#128187; Rastgele ONA</button>
+        </div>
+        <div class="chip-row">
+          <select class="discover-select" id="lib-studio-suggest" onchange="if(this.value)suggestFromLibrary({studio:this.value})">
+            <option value="">Studyoya gore...</option>
+          </select>
+          <select class="discover-select" id="lib-era-suggest" onchange="if(this.value)suggestByEra(this.value)">
+            <option value="">Doneme gore...</option>
+            <option value="2020">2020 ve sonrasi (Yeni)</option>
+            <option value="2010-2019">2010 - 2019</option>
+            <option value="2000-2009">2000 - 2009</option>
+            <option value="1990-1999">1990 - 1999</option>
+            <option value="0-1989">1989 ve oncesi (Klasik)</option>
+          </select>
+        </div>
+        <div class="suggestion-result" id="result-library"></div>
+      </div>
+
+      <!-- MINI OYUN: VS -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#9876; Bu mu, Su mu? (Eleme)</div>
+        <div class="discover-section-desc">Listendeki iki animasyon karsi karsiya! Sevdigini sec, kazanan ilerlesin. Sonunda favorini bul.</div>
+        <div class="chip-row" style="margin-bottom:14px;">
+          <button class="chip" onclick="startVsGame()">&#127918; Oyunu Baslat</button>
+        </div>
+        <div id="vs-arena-wrap"></div>
+      </div>
+
+      <!-- MINI OYUN: KARAR VERICI -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#127919; Karar Verici</div>
+        <div class="discover-section-desc">Kararsiz misin? Butona bas, sana hizlica bir karar versin.</div>
+        <div class="chip-row">
+          <button class="chip" onclick="spinDecision('list')">&#127922; Listemden Sec</button>
+          <button class="chip purple" onclick="spinDecision('library')">&#127922; Kutuphaneden Sec</button>
+          <button class="chip green" onclick="spinDecision('yesno')">&#127922; Izleyeyim mi?</button>
+        </div>
+        <div class="decision-display" id="decision-display">Bir butona bas...</div>
+      </div>
+
+      <!-- MINI OYUN: ELO SAVASI -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#9876; ELO Sava$i (Siralamali Karsilastirma)</div>
+        <div class="discover-section-desc">Iki animasyon karsi karsiya! Her seciminde puanlar degisir, zamanla en sevdiklerin siralamasi olusur. Ne kadar cok oynarsan o kadar dogru sonuc.</div>
+        <div class="chip-row" style="margin-bottom:14px;">
+          <button class="chip" onclick="startEloGame()">&#127918; Oyunu Baslat</button>
+          <button class="chip purple" onclick="resetEloGame()">&#128260; Siralamayi Sifirla</button>
+        </div>
+        <div id="elo-arena-wrap">
+          <div class="suggest-empty">"Oyunu Baslat" butonuna basarak ELO siralamani olusturmaya basla.</div>
+        </div>
+      </div>
+
+      <!-- SIHIRBAZ: BUGUN NE IZLESEM? -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#128302; Bugun Ne Izlesem?</div>
+        <div class="discover-section-desc">Adim adim sorularla sana en uygun animasyonu bulalim.</div>
+        <div class="chip-row" style="margin-bottom:14px;">
+          <button class="chip green" onclick="startWizard()">&#127922; Baslat</button>
+        </div>
+        <div id="wizard-wrap">
+          <div class="suggest-empty">Karar veremiyorsan sihirbazi baslat, seni yonlendirelim.</div>
+        </div>
+      </div>
+
+      <!-- STUDYO TAMAMLAMA -->
+      <div class="discover-section">
+        <div class="discover-section-title">&#127760; Studio Tamamlama</div>
+        <div class="discover-section-desc">Bir studyo sec, o studyodan izleMEDiklerini gor. Tamamlama challenge'i!</div>
+        <div class="completion-pick">
+          <select id="completion-studio-select" onchange="showCompletionStudio()">
+            <option value="">Studyo sec...</option>
+          </select>
+        </div>
+        <div id="completion-result"></div>
+      </div>
+    </div>
+
+    <!-- ========== SEKME: RAPOR ========== -->
+    <div class="tab-content" id="tab-report">
+      <div class="discover-hero" style="background:linear-gradient(135deg, #1a1a2e 0%, #e94560 30%, #764ba2 100%);">
+        <h2>&#128202; Koleksiyon Raporu</h2>
+        <p>Listenin detayli analizi. Kutuphane ile karsilastirmali istatistikler.</p>
+      </div>
+      <div id="report-content">
+        <div class="report-section-note">Heniz listen bos. Rapori gormek icin once animasyon ekle.</div>
+      </div>
+    </div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Yeni Animasyon Ekle</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="anime-form">
+        <input type="hidden" id="anime-id">
+        <div class="form-group">
+          <label class="form-label">Animasyon Adi *</label>
+          <input type="text" class="form-input" id="anime-name" required placeholder="Ornek: Attack on Titan" autocomplete="off">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div class="form-group">
+            <label class="form-label">Tur</label>
+            <select class="form-select" id="anime-type">
+              <option value="Series">TV Serisi</option>
+              <option value="Movie">Film</option>
+              <option value="OVA">OVA</option>
+              <option value="ONA">ONA</option>
+              <option value="Special">Ozel Bolum</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durum</label>
+            <select class="form-select" id="anime-status">
+              <option value="Izleniyor">Izleniyor</option>
+              <option value="Tamamlandi">Tamamlandi</option>
+              <option value="Beklemede">Beklemede</option>
+              <option value="Birakildi">Birakildi</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bolum Sayisi</label>
+          <input type="number" class="form-input" id="anime-episodes" placeholder="Ornek: 24" min="0" max="9999">
+        </div>
+        <div class="rating-section">
+          <div class="rating-title">⭐ Puanlama (1-10)</div>
+          <div class="rating-item">
+            <span class="rating-name">Animasyon Stili</span>
+            <div class="rating-stars" data-rating="animasyon">
+              <button type="button" class="star-btn" data-value="1" onclick="setRating('animasyon', 1)">⭐</button>
+              <button type="button" class="star-btn" data-value="2" onclick="setRating('animasyon', 2)">⭐</button>
+              <button type="button" class="star-btn" data-value="3" onclick="setRating('animasyon', 3)">⭐</button>
+              <button type="button" class="star-btn" data-value="4" onclick="setRating('animasyon', 4)">⭐</button>
+              <button type="button" class="star-btn" data-value="5" onclick="setRating('animasyon', 5)">⭐</button>
+              <button type="button" class="star-btn" data-value="6" onclick="setRating('animasyon', 6)">⭐</button>
+              <button type="button" class="star-btn" data-value="7" onclick="setRating('animasyon', 7)">⭐</button>
+              <button type="button" class="star-btn" data-value="8" onclick="setRating('animasyon', 8)">⭐</button>
+              <button type="button" class="star-btn" data-value="9" onclick="setRating('animasyon', 9)">⭐</button>
+              <button type="button" class="star-btn" data-value="10" onclick="setRating('animasyon', 10)">⭐</button>
+            </div>
+          </div>
+          <div class="rating-item">
+            <span class="rating-name">Hikaye / Konusu</span>
+            <div class="rating-stars" data-rating="hikaye">
+              <button type="button" class="star-btn" data-value="1" onclick="setRating('hikaye', 1)">⭐</button>
+              <button type="button" class="star-btn" data-value="2" onclick="setRating('hikaye', 2)">⭐</button>
+              <button type="button" class="star-btn" data-value="3" onclick="setRating('hikaye', 3)">⭐</button>
+              <button type="button" class="star-btn" data-value="4" onclick="setRating('hikaye', 4)">⭐</button>
+              <button type="button" class="star-btn" data-value="5" onclick="setRating('hikaye', 5)">⭐</button>
+              <button type="button" class="star-btn" data-value="6" onclick="setRating('hikaye', 6)">⭐</button>
+              <button type="button" class="star-btn" data-value="7" onclick="setRating('hikaye', 7)">⭐</button>
+              <button type="button" class="star-btn" data-value="8" onclick="setRating('hikaye', 8)">⭐</button>
+              <button type="button" class="star-btn" data-value="9" onclick="setRating('hikaye', 9)">⭐</button>
+              <button type="button" class="star-btn" data-value="10" onclick="setRating('hikaye', 10)">⭐</button>
+            </div>
+          </div>
+          <div class="rating-item">
+            <span class="rating-name">Karakterler</span>
+            <div class="rating-stars" data-rating="karakterler">
+              <button type="button" class="star-btn" data-value="1" onclick="setRating('karakterler', 1)">⭐</button>
+              <button type="button" class="star-btn" data-value="2" onclick="setRating('karakterler', 2)">⭐</button>
+              <button type="button" class="star-btn" data-value="3" onclick="setRating('karakterler', 3)">⭐</button>
+              <button type="button" class="star-btn" data-value="4" onclick="setRating('karakterler', 4)">⭐</button>
+              <button type="button" class="star-btn" data-value="5" onclick="setRating('karakterler', 5)">⭐</button>
+              <button type="button" class="star-btn" data-value="6" onclick="setRating('karakterler', 6)">⭐</button>
+              <button type="button" class="star-btn" data-value="7" onclick="setRating('karakterler', 7)">⭐</button>
+              <button type="button" class="star-btn" data-value="8" onclick="setRating('karakterler', 8)">⭐</button>
+              <button type="button" class="star-btn" data-value="9" onclick="setRating('karakterler', 9)">⭐</button>
+              <button type="button" class="star-btn" data-value="10" onclick="setRating('karakterler', 10)">⭐</button>
+            </div>
+          </div>
+          <div class="rating-item">
+            <span class="rating-name">Muzik / Ses</span>
+            <div class="rating-stars" data-rating="muzik">
+              <button type="button" class="star-btn" data-value="1" onclick="setRating('muzik', 1)">⭐</button>
+              <button type="button" class="star-btn" data-value="2" onclick="setRating('muzik', 2)">⭐</button>
+              <button type="button" class="star-btn" data-value="3" onclick="setRating('muzik', 3)">⭐</button>
+              <button type="button" class="star-btn" data-value="4" onclick="setRating('muzik', 4)">⭐</button>
+              <button type="button" class="star-btn" data-value="5" onclick="setRating('muzik', 5)">⭐</button>
+              <button type="button" class="star-btn" data-value="6" onclick="setRating('muzik', 6)">⭐</button>
+              <button type="button" class="star-btn" data-value="7" onclick="setRating('muzik', 7)">⭐</button>
+              <button type="button" class="star-btn" data-value="8" onclick="setRating('muzik', 8)">⭐</button>
+              <button type="button" class="star-btn" data-value="9" onclick="setRating('muzik', 9)">⭐</button>
+              <button type="button" class="star-btn" data-value="10" onclick="setRating('muzik', 10)">⭐</button>
+            </div>
+          </div>
+          <div class="rating-item">
+            <span class="rating-name">Genel Zevk</span>
+            <div class="rating-stars" data-rating="zevk">
+              <button type="button" class="star-btn" data-value="1" onclick="setRating('zevk', 1)">⭐</button>
+              <button type="button" class="star-btn" data-value="2" onclick="setRating('zevk', 2)">⭐</button>
+              <button type="button" class="star-btn" data-value="3" onclick="setRating('zevk', 3)">⭐</button>
+              <button type="button" class="star-btn" data-value="4" onclick="setRating('zevk', 4)">⭐</button>
+              <button type="button" class="star-btn" data-value="5" onclick="setRating('zevk', 5)">⭐</button>
+              <button type="button" class="star-btn" data-value="6" onclick="setRating('zevk', 6)">⭐</button>
+              <button type="button" class="star-btn" data-value="7" onclick="setRating('zevk', 7)">⭐</button>
+              <button type="button" class="star-btn" data-value="8" onclick="setRating('zevk', 8)">⭐</button>
+              <button type="button" class="star-btn" data-value="9" onclick="setRating('zevk', 9)">⭐</button>
+              <button type="button" class="star-btn" data-value="10" onclick="setRating('zevk', 10)">⭐</button>
+            </div>
+          </div>
+          <div class="overall-rating">
+            <span class="overall-label">ANA PUAN (Ortalama)</span>
+            <span class="overall-value" id="overall-score">0.0</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Yorumunuz</label>
+          <textarea class="form-textarea" id="anime-comment" placeholder="Anime hakkindaki dusunceleriniz..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 15px; font-size: 16px;"><span>></span> Kaydet</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- KUTUPHANE MODAL -->
+<div class="modal-overlay" id="library-overlay">
+  <div class="modal" style="max-width: 1200px; max-height: 95vh;">
+    <div class="modal-header">
+      <h2 class="modal-title">Animasyon Kutuphanesi</h2>
+      <button class="modal-close" onclick="closeLibrary()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+        <div class="search-box" style="flex: 1; min-width: 200px;">
+          <input type="text" id="library-search" placeholder="Animasyon ara..." oninput="filterLibrary()" autocomplete="off">
+        </div>
+        <select class="filter-select" id="library-type-filter" onchange="filterLibrary()">
+          <option value="all">Tum Turler</option>
+          <option value="Movie">Film</option>
+          <option value="Series">TV Serisi</option>
+          <option value="OVA">OVA</option>
+          <option value="ONA">ONA</option>
+          <option value="Special">Ozel Bolum</option>
+        </select>
+        <select class="filter-select" id="library-studio-filter" onchange="filterLibrary()">
+          <option value="all">Tum Stdyolar</option>
+        </select>
+      </div>
+      <div id="library-grid" class="anime-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ========== GLOBAL STATE ==========
+const AppState = {
+  currentUser: '',
+  animeList: [],
+  currentRatings: { animasyon: 0, hikaye: 0, karakterler: 0, muzik: 0, zevk: 0 },
+  editingId: null,
+  fileHandle: null,
+  olusturmaTarihi: null,
+  isProcessing: false
+};
+
+// ========== VALIDATION ==========
+function isValidAnime(anime) {
+  return anime && typeof anime === 'object' &&
+    typeof anime.name === 'string' && anime.name.trim().length > 0 &&
+    typeof anime.id === 'string' && anime.id.length > 0;
+}
+function isValidDataFile(data) {
+  return data && typeof data === 'object' &&
+    typeof data.kullanici_adi === 'string' && data.kullanici_adi.trim().length > 0 &&
+    Array.isArray(data.anime_list);
+}
+function sanitizeString(str) {
+  if (!str || typeof str !== 'string') return '';
+  return str.trim().substring(0, 200);
+}
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+}
+function getCurrentDateTime() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+}
+function escapeHtml(text) {
+  if (text == null) return '';
+  const div = document.createElement('div');
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
+// ========== DOSYA KAYIT (File System Access API + fallback) ==========
+// AppState.fileHandle: Chrome/Edge'de secilen/olusturulan dosyanin handle'i
+function supportsFS() {
+  return ('showSaveFilePicker' in window) && ('showOpenFilePicker' in window);
+}
+
+function buildDataObject() {
+  return {
+    kullanici_adi: AppState.currentUser,
+    olusturma_tarihi: AppState.olusturmaTarihi || new Date().toISOString().split('T')[0],
+    guncelleme_tarihi: getCurrentDateTime(),
+    anime_list: AppState.animeList
+  };
+}
+
+// Kaydet butonu: handle varsa uzerine yazar, yoksa yeni dosya sectirir / indirir
+async function saveData() {
+  if (AppState.animeList.length === 0) { showToast('Kaydedilecek animasyon yok!', 'error'); return; }
+  const data = buildDataObject();
+  const dataStr = JSON.stringify(data, null, 2);
+  const suggestedName = (AppState.currentUser || 'liste').replace(/[^a-z0-9_-]/gi, '_') + '_listesi.json';
+
+  // 1) Mevcut handle varsa direkt uzerine yaz
+  if (AppState.fileHandle) {
+    try {
+      const w = await AppState.fileHandle.createWritable();
+      await w.write(dataStr);
+      await w.close();
+      showToast('Kaydedildi! (' + AppState.fileHandle.name + ' uzerine yazildi)', 'success');
+      return;
+    } catch (err) {
+      showToast('Dosyaya yazilamadi, yeni konum secin.', 'error');
+      AppState.fileHandle = null;
+    }
+  }
+
+  // 2) FS destekli ise yeni dosya sectir ve handle'i sakla
+  if (supportsFS()) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: suggestedName,
+        types: [{ description: 'JSON Listesi', accept: { 'application/json': ['.json'] } }]
+      });
+      const w = await handle.createWritable();
+      await w.write(dataStr);
+      await w.close();
+      AppState.fileHandle = handle;
+      showToast('Kaydedildi! Bundan sonra "Kaydet" ayni dosyaya yazacak.', 'success');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // kullanici iptal etti
+      // diger hatalarda indirmeye dus
+    }
+  }
+
+  // 3) Fallback (Firefox vb.): indir
+  downloadJson(dataStr, suggestedName);
+  showToast(suggestedName + ' indirildi. HTML dosyasinin yanina kaydedin.', 'success');
+}
+
+function downloadJson(dataStr, filename) {
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ========== GIRIS ==========
+function loadParsedData(data, handle) {
+  if (!isValidDataFile(data)) { showToast('Gecersiz JSON formati!', 'error'); return false; }
+  AppState.currentUser = sanitizeString(data.kullanici_adi);
+  AppState.olusturmaTarihi = data.olusturma_tarihi || new Date().toISOString().split('T')[0];
+  AppState.animeList = Array.isArray(data.anime_list) ? data.anime_list.filter(isValidAnime) : [];
+  AppState.fileHandle = handle || null;
+  return true;
+}
+
+function createNewList() {
+  if (AppState.isProcessing) return;
+  const username = document.getElementById('login-username').value.trim();
+  if (!username) { showToast('Lutfen kullanici adi girin!', 'error'); return; }
+  if (username.length > 20) { showToast('Kullanici adi 20 karakterden uzun olamaz!', 'error'); return; }
+  AppState.isProcessing = true;
+  document.getElementById('btn-new-list').disabled = true;
+  AppState.currentUser = sanitizeString(username);
+  AppState.olusturmaTarihi = new Date().toISOString().split('T')[0];
+  AppState.animeList = [];
+  AppState.fileHandle = null;
+  enterApp();
+  showToast(AppState.currentUser + '\'nin listesi olusturuldu! Eklemeye basla, sonra Kaydet de.', 'success');
+  AppState.isProcessing = false;
+  document.getElementById('btn-new-list').disabled = false;
+}
+
+// Kayitli listeyi ac: FS varsa handle ile (uzerine yazma icin), yoksa klasik dosya secimi
+async function openExistingFile() {
+  if (AppState.isProcessing) return;
+  if (supportsFS()) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON Listesi', accept: { 'application/json': ['.json'] } }],
+        multiple: false
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (loadParsedData(data, handle)) {
+        enterApp();
+        showToast(file.name + ' acildi. "Kaydet" artik bu dosyaya yazacak.', 'success');
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      showToast('Dosya acilamadi!', 'error');
+    }
+  } else {
+    // Firefox vb.: gizli input ile sec
+    document.getElementById('manual-import').click();
+  }
+}
+
+function manualImport(input) {
+  if (AppState.isProcessing) return;
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.name.endsWith('.json')) { showToast('Sadece JSON dosyalari!', 'error'); input.value = ''; return; }
+  AppState.isProcessing = true;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (loadParsedData(data, null)) {
+        enterApp();
+        showToast(file.name + ' yuklendi! (Kaydet = yeni dosya indirir)', 'success');
+      }
+    } catch (err) {
+      showToast('Dosya okunamadi!', 'error');
+    } finally { AppState.isProcessing = false; input.value = ''; }
+  };
+  reader.onerror = function() { showToast('Dosya okuma hatasi!', 'error'); AppState.isProcessing = false; input.value = ''; };
+  reader.readAsText(file);
+}
+
+function enterApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('user-badge').textContent = AppState.currentUser + '\'nin Listesi';
+  switchTab('list');
+  renderAnime();
+  updateStats();
+  populateSuggestStudios();
+  populateCompletionStudios();
+}
+
+function backToLogin() {
+  if (AppState.currentUser && AppState.animeList.length > 0) {
+    if (!confirm('Cikmadan once "Kaydet" dediniz mi? Kaydetmediyseniz son degisiklikler kaybolur. Yine de cikilsin mi?')) return;
+  }
+  AppState.currentUser = '';
+  AppState.animeList = [];
+  AppState.editingId = null;
+  AppState.fileHandle = null;
+  AppState.olusturmaTarihi = null;
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-username').value = '';
+  document.getElementById('search-input').value = '';
+}
+
+// ========== ANA UYGULAMA ==========
+function renderAnime() {
+  const container = document.getElementById('anime-list');
+  const searchTerm = (document.getElementById('search-input').value || '').toLowerCase().trim();
+  const sortType = document.getElementById('sort-select').value;
+  let filtered = [...AppState.animeList];
+  if (searchTerm) {
+    filtered = filtered.filter(a => {
+      return (a.name || '').toLowerCase().includes(searchTerm) || (a.comment || '').toLowerCase().includes(searchTerm);
+    });
+  }
+  filtered.sort((a, b) => {
+    const aOverall = parseFloat(a.overall) || 0;
+    const bOverall = parseFloat(b.overall) || 0;
+    const aId = String(a.id || '');
+    const bId = String(b.id || '');
+    const aName = String(a.name || '').toLowerCase();
+    const bName = String(b.name || '').toLowerCase();
+    switch(sortType) {
+      case 'highest': return bOverall - aOverall;
+      case 'lowest': return aOverall - bOverall;
+      case 'name': return aName.localeCompare(bName);
+      case 'newest': default: return bId.localeCompare(aId);
+    }
+  });
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">+</div><div class="empty-title">' + (searchTerm ? 'Sonuc bulunamadi' : 'Heniz animasyon eklenmemis') + '</div><div class="empty-text">' + (searchTerm ? 'Baska bir arama terimi deneyin.' : '"Kutuphaneden Ekle" butonuna tiklayarak baslayabilirsiniz.') + '</div></div>';
+    return;
+  }
+  container.innerHTML = filtered.map((anime, index) => {
+    const overall = parseFloat(anime.overall) || 0;
+    const scoreClass = overall >= 8 ? 'score-excellent' : overall >= 6 ? 'score-good' : overall >= 4 ? 'score-average' : 'score-bad';
+    const ratings = anime.ratings || {};
+    return '<div class="anime-card" style="animation-delay:' + Math.min(index * 0.05, 0.5) + 's">' +
+      '<div class="anime-card-header"><div class="anime-title">' + escapeHtml(anime.name || 'Isimsiz') + '</div>' +
+      '<div class="anime-meta"><span>' + escapeHtml(typeLabel(anime.type)) + '</span>' +
+      '<span class="status-badge ' + getStatusClass(anime.status) + '">' + getStatusEmoji(anime.status) + ' ' + escapeHtml(anime.status || 'Izleniyor') + '</span>' +
+      (anime.episodes ? '<span>' + anime.episodes + ' bolum</span>' : '') + '</div></div>' +
+      '<div class="anime-card-body"><div class="anime-ratings">' +
+      '<div class="rating-detail"><span class="rating-detail-name">Animasyon</span><span class="rating-detail-value">' + (parseInt(ratings.animasyon) || 0) + '/10</span></div>' +
+      '<div class="rating-detail"><span class="rating-detail-name">Hikaye</span><span class="rating-detail-value">' + (parseInt(ratings.hikaye) || 0) + '/10</span></div>' +
+      '<div class="rating-detail"><span class="rating-detail-name">Karakterler</span><span class="rating-detail-value">' + (parseInt(ratings.karakterler) || 0) + '/10</span></div>' +
+      '<div class="rating-detail"><span class="rating-detail-name">Muzik</span><span class="rating-detail-value">' + (parseInt(ratings.muzik) || 0) + '/10</span></div></div>' +
+      '<div class="anime-overall"><span class="anime-overall-label">ANA PUAN</span><span class="anime-overall-score ' + scoreClass + '">' + overall.toFixed(1) + '</span></div>' +
+      (anime.comment ? '<div class="anime-comment">"' + escapeHtml(anime.comment) + '"</div>' : '') + '</div>' +
+      '<div class="anime-card-footer"><span class="anime-date">' + escapeHtml(anime.eklenme_tarihi || '') + '</span>' +
+      '<div class="card-actions"><button class="btn-icon edit" onclick="editAnime(\'' + escapeHtml(anime.id) + '\')" title="Duzenle">&#9998;</button>' +
+      '<button class="btn-icon delete" onclick="deleteAnime(\'' + escapeHtml(anime.id) + '\')" title="Sil">&#128465;</button></div></div></div>';
+  }).join('');
+}
+function updateStats() {
+  const total = AppState.animeList.length;
+  document.getElementById('total-count').textContent = total;
+  if (total > 0) {
+    const validScores = AppState.animeList.map(a => parseFloat(a.overall)).filter(v => !isNaN(v) && v > 0);
+    const avg = validScores.length > 0 ? validScores.reduce((sum, v) => sum + v, 0) / validScores.length : 0;
+    const best = validScores.length > 0 ? Math.max(...validScores) : 0;
+    document.getElementById('avg-score').textContent = avg.toFixed(1);
+    document.getElementById('best-score').textContent = best.toFixed(1);
+  } else {
+    document.getElementById('avg-score').textContent = '0';
+    document.getElementById('best-score').textContent = '0';
+  }
+}
+function getStatusClass(status) {
+  const map = { 'Izleniyor': 'status-izleniyor', 'Tamamlandi': 'status-tamamlandi', 'Beklemede': 'status-beklemede', 'Birakildi': 'status-birakildi' };
+  return map[status] || 'status-izleniyor';
+}
+function getStatusEmoji(status) {
+  const map = { 'Izleniyor': '\u25B6\uFE0F', 'Tamamlandi': '\u2705', 'Beklemede': '\u23F8\uFE0F', 'Birakildi': '\u274C' };
+  return map[status] || '\u25B6\uFE0F';
+}
+
+// ========== YILDIZ SISTEMI ==========
+function setRating(category, value) {
+  if (!category || value < 1 || value > 10) return;
+  AppState.currentRatings[category] = value;
+  updateStarDisplay(category, value);
+  calculateOverall();
+}
+function updateStarDisplay(category, value) {
+  const container = document.querySelector('[data-rating="' + category + '"]');
+  if (!container) return;
+  const stars = container.querySelectorAll('.star-btn');
+  stars.forEach((star, index) => {
+    const starValue = index + 1;
+    if (starValue <= value) star.classList.add('active'); else star.classList.remove('active');
+  });
+}
+function calculateOverall() {
+  const values = Object.values(AppState.currentRatings);
+  const valid = values.filter(v => typeof v === 'number' && v > 0);
+  if (valid.length === 0) { document.getElementById('overall-score').textContent = '0.0'; return; }
+  const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
+  document.getElementById('overall-score').textContent = avg.toFixed(1);
+}
+function resetRatings() {
+  AppState.currentRatings = { animasyon: 0, hikaye: 0, karakterler: 0, muzik: 0, zevk: 0 };
+  ['animasyon', 'hikaye', 'karakterler', 'muzik', 'zevk'].forEach(cat => updateStarDisplay(cat, 0));
+  document.getElementById('overall-score').textContent = '0.0';
+}
+function loadRatings(ratings) {
+  AppState.currentRatings = {
+    animasyon: parseInt(ratings && ratings.animasyon) || 0,
+    hikaye: parseInt(ratings && ratings.hikaye) || 0,
+    karakterler: parseInt(ratings && ratings.karakterler) || 0,
+    muzik: parseInt(ratings && ratings.muzik) || 0,
+    zevk: parseInt(ratings && ratings.zevk) || 0
+  };
+  Object.keys(AppState.currentRatings).forEach(cat => updateStarDisplay(cat, AppState.currentRatings[cat]));
+  calculateOverall();
+}
+
+// ========== MODAL ==========
+function openModal() {
+  AppState.editingId = null;
+  document.getElementById('modal-title').textContent = 'Yeni Animasyon Ekle';
+  document.getElementById('anime-form').reset();
+  resetRatings();
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  AppState.editingId = null;
+}
+function editAnime(id) {
+  if (!id) return;
+  const anime = AppState.animeList.find(a => a.id === id);
+  if (!anime) { showToast('Animasyon bulunamadi!', 'error'); return; }
+  AppState.editingId = id;
+  document.getElementById('modal-title').textContent = 'Animasyon Duzenle';
+  document.getElementById('anime-name').value = anime.name || '';
+  document.getElementById('anime-type').value = anime.type || 'Series';
+  document.getElementById('anime-status').value = anime.status || 'Izleniyor';
+  document.getElementById('anime-episodes').value = anime.episodes || '';
+  document.getElementById('anime-comment').value = anime.comment || '';
+  loadRatings(anime.ratings);
+  document.getElementById('modal').classList.add('active');
+}
+function deleteAnime(id) {
+  if (!id) return;
+  if (!confirm('Bu animasyonu silmek istediginize emin misiniz?')) return;
+  AppState.animeList = AppState.animeList.filter(a => a.id !== id);
+  renderAnime();
+  updateStats();
+  showToast('Animasyon silindi!', 'success');
+}
+
+// ========== FORM SUBMIT ==========
+document.getElementById('anime-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('anime-name').value.trim();
+  if (!name) { showToast('Animasyon adi girmelisiniz!', 'error'); return; }
+  if (name.length > 200) { showToast('Animasyon adi cok uzun!', 'error'); return; }
+  const episodes = parseInt(document.getElementById('anime-episodes').value);
+  const overall = parseFloat(document.getElementById('overall-score').textContent) || 0;
+  const hasAnyRating = Object.values(AppState.currentRatings).some(v => v > 0);
+  if (!hasAnyRating) { showToast('En az bir kategori puanlayin!', 'error'); return; }
+  const anime = {
+    id: AppState.editingId || generateId(),
+    name: name,
+    type: document.getElementById('anime-type').value,
+    status: document.getElementById('anime-status').value,
+    episodes: isNaN(episodes) || episodes < 0 ? null : Math.min(episodes, 9999),
+    ratings: { ...AppState.currentRatings },
+    overall: overall,
+    comment: document.getElementById('anime-comment').value.trim(),
+    eklenme_tarihi: AppState.editingId ? ((AppState.animeList.find(a => a.id === AppState.editingId) || {}).eklenme_tarihi || getCurrentDateTime()) : getCurrentDateTime()
+  };
+  if (AppState.editingId) {
+    const index = AppState.animeList.findIndex(a => a.id === AppState.editingId);
+    if (index !== -1) AppState.animeList[index] = anime;
+    showToast('Animasyon guncellendi!', 'success');
+  } else {
+    AppState.animeList.push(anime);
+    showToast('Animasyon eklendi!', 'success');
+  }
+  renderAnime();
+  updateStats();
+  closeModal();
+});
+
+function filterAnime() { renderAnime(); }
+function sortAnime() { renderAnime(); }
+
+// ========== TOAST ==========
+function showToast(message, type) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + (type || 'success');
+  toast.innerHTML = '<span class="toast-icon">' + (type === 'error' ? '&#10060;' : type === 'info' ? '&#8505;&#65039;' : '&#9989;') + '</span><span class="toast-message">' + escapeHtml(message) + '</span>';
+  container.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(100%)';
+    setTimeout(function() { toast.remove(); }, 300);
+  }, 4000);
+}
+
+// ========== EVENT LISTENERS ==========
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+document.getElementById('library-overlay').addEventListener('click', function(e) {
+  if (e.target === document.getElementById('library-overlay')) closeLibrary();
+});
+window.addEventListener('load', function() {
+  // FS API desteklemeyen tarayicilarda (Firefox) bilgi notu
+  if (!supportsFS()) {
+    var note = document.querySelector('#login-screen p');
+    if (note) note.innerHTML = 'Tarayiciniz dosya uzerine yazmayi desteklemiyor; "Kaydet" dediginizde liste <b>.json</b> olarak indirilir. En guncel deneyim icin Chrome/Edge onerilir.';
+  }
+});
+
+// ========== ANIMASYON KUTUPHANESI ==========
+const LIBRARY = window.__LIBRARY__ || [];
+const BATCH_SIZE = 50;
+let _libFiltered = [];
+let _libRenderedCount = 0;
+let _libScrollHandler = null;
+
+function openLibrary() {
+  document.getElementById('library-overlay').classList.add('active');
+  populateStudioFilter();
+  _libFiltered = [];
+  _libRenderedCount = 0;
+  renderLibrary();
+  var modal = document.querySelector('#library-overlay .modal');
+  if (_libScrollHandler) modal.removeEventListener('scroll', _libScrollHandler);
+  _libScrollHandler = function() {
+    if (modal.scrollTop + modal.clientHeight >= modal.scrollHeight - 300) {
+      loadMoreLibrary();
+    }
+  };
+  modal.addEventListener('scroll', _libScrollHandler);
+}
+
+function closeLibrary() {
+  document.getElementById('library-overlay').classList.remove('active');
+}
+
+function populateStudioFilter() {
+  var counts = {};
+  for (var i = 0; i < LIBRARY.length; i++) {
+    var s = LIBRARY[i].studio;
+    if (!s || s === 'Unknown' || s.trim() === '') continue;
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  var arr = Object.keys(counts).map(function(k) { return [k, counts[k]]; });
+  arr.sort(function(a, b) { return b[1] - a[1]; });
+  var top = arr.slice(0, 50).sort(function(a, b) { return a[0].localeCompare(b[0]); });
+  var select = document.getElementById('library-studio-filter');
+  select.innerHTML = '<option value="all">Tum Studyolar</option>' +
+    top.map(function(x) { return '<option value="' + escapeHtml(x[0]) + '">' + escapeHtml(x[0]) + ' (' + x[1] + ')</option>'; }).join('');
+}
+
+function filterLibrary() {
+  _libFiltered = [];
+  _libRenderedCount = 0;
+  renderLibrary();
+  var m = document.querySelector('#library-overlay .modal');
+  if (m) m.scrollTop = 0;
+}
+
+function getFilteredLibrary() {
+  if (_libFiltered.length > 0) return _libFiltered;
+  var search = document.getElementById('library-search').value.toLowerCase().trim();
+  var typeFilter = document.getElementById('library-type-filter').value;
+  var studioFilter = document.getElementById('library-studio-filter').value;
+  _libFiltered = LIBRARY.filter(function(a) {
+    if (search) {
+      var nameStr = (a.name + ' ' + a.nameTr + ' ' + a.nameEn).toLowerCase();
+      if (nameStr.indexOf(search) === -1) return false;
+    }
+    if (typeFilter !== 'all' && a.type !== typeFilter) return false;
+    if (studioFilter !== 'all' && a.studio !== studioFilter) return false;
+    return true;
+  });
+  return _libFiltered;
+}
+
+function renderLibrary() {
+  var grid = document.getElementById('library-grid');
+  var filtered = getFilteredLibrary();
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">+</div><div class="empty-title">Sonuc bulunamadi</div></div>';
+    return;
+  }
+
+  var total = filtered.length;
+  var batch = filtered.slice(0, BATCH_SIZE);
+  _libRenderedCount = batch.length;
+
+  grid.innerHTML = renderCards(batch) +
+    (total > BATCH_SIZE ? '<div id="lib-loader" style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">Asagiya kaydirarak daha fazla yukleyin...</div>' : '');
+}
+
+function loadMoreLibrary() {
+  var grid = document.getElementById('library-grid');
+  var loader = document.getElementById('lib-loader');
+  if (loader) loader.innerHTML = 'Yukleniyor...';
+  var filtered = getFilteredLibrary();
+  var total = filtered.length;
+  if (_libRenderedCount >= total) return;
+  var next = filtered.slice(_libRenderedCount, _libRenderedCount + BATCH_SIZE);
+  _libRenderedCount += next.length;
+  var temp = document.createElement('div');
+  temp.innerHTML = renderCards(next);
+  while (temp.firstChild) grid.appendChild(temp.firstChild);
+  if (_libRenderedCount < total) {
+    if (loader) loader.innerHTML = 'Daha fazla yuklemek icin asagi kaydirin...';
+    else {
+      var p = document.createElement('div');
+      p.id = 'lib-loader';
+      p.style.cssText = 'grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted);font-size:14px;';
+      p.textContent = 'Daha fazla yuklemek icin asagi kaydirin...';
+      grid.appendChild(p);
+    }
+  } else {
+    if (loader) loader.remove();
+    var done = document.createElement('div');
+    done.style.cssText = 'grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted);font-size:13px;';
+    done.textContent = 'Tum sonuclar gosteriliyor (' + total + ').';
+    grid.appendChild(done);
+  }
+}
+
+function renderCards(items) {
+  return items.map(function(a) {
+    var inList = AppState.animeList.some(function(item) { return item.name.toLowerCase().trim() === a.name.toLowerCase().trim(); });
+    return '<div class="anime-card">' +
+      '<div class="anime-card-header"><div class="anime-title">' + escapeHtml(a.name) + '</div>' +
+      '<div class="anime-meta"><span>' + typeLabel(a.type) + '</span>' +
+      (a.year ? '<span>' + a.year + '</span>' : '') +
+      (a.studio && a.studio !== 'Unknown' ? '<span>' + escapeHtml(a.studio) + '</span>' : '') + '</div></div>' +
+      (a.desc ? '<div class="anime-card-body"><div class="anime-comment" style="max-height:none;font-style:normal;">' + escapeHtml(a.desc) + '</div></div>' : '') +
+      '<div class="anime-card-footer">' +
+      '<button class="btn btn-primary" style="padding:10px 20px;font-size:13px;" onclick="addFromLibrary(\'' + a.id + '\')"' + (inList ? ' disabled' : '') + '>' +
+      (inList ? '&#10003; Listende' : '&#10133; Listene Ekle') + '</button></div></div>';
+  }).join('');
+}
+
+function addFromLibrary(id) {
+  var libItem = LIBRARY.find(function(a) { return a.id === id; });
+  if (!libItem) return;
+  if (AppState.animeList.some(function(item) { return item.name.toLowerCase().trim() === libItem.name.toLowerCase().trim(); })) {
+    showToast('Bu animasyon zaten listenizde!', 'info');
+    return;
+  }
+  var anime = {
+    id: generateId(),
+    name: libItem.name,
+    type: libItem.type,
+    status: 'Beklemede',
+    episodes: libItem.type === 'Movie' ? 1 : null,
+    ratings: { animasyon: 0, hikaye: 0, karakterler: 0, muzik: 0, zevk: 0 },
+    overall: 0,
+    comment: '',
+    eklenme_tarihi: getCurrentDateTime()
+  };
+  AppState.animeList.push(anime);
+  renderAnime();
+  updateStats();
+  renderLibrary();
+  showToast(libItem.name + ' listenize eklendi! Puanlamak icin duzenleyin.', 'success');
+}
+
+// ========== SEKMELER ==========
+function switchTab(name) {
+  document.getElementById('tab-list').classList.toggle('active', name === 'list');
+  document.getElementById('tab-discover').classList.toggle('active', name === 'discover');
+  document.getElementById('tab-report').classList.toggle('active', name === 'report');
+  document.getElementById('tab-btn-list').classList.toggle('active', name === 'list');
+  document.getElementById('tab-btn-discover').classList.toggle('active', name === 'discover');
+  document.getElementById('tab-btn-report').classList.toggle('active', name === 'report');
+  if (name === 'report') generateReport();
+}
+
+// ========== ORTAK YARDIMCILAR ==========
+function typeLabel(t) {
+  var map = { 'Movie': 'Film', 'Series': 'TV Serisi', 'TV': 'TV Serisi', 'OVA': 'OVA', 'ONA': 'ONA', 'Special': 'Ozel Bolum' };
+  return map[t] || t || '-';
+}
+function pickRandom(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function inMyList(name) {
+  var n = (name || '').toLowerCase().trim();
+  return AppState.animeList.some(function(i) { return (i.name || '').toLowerCase().trim() === n; });
+}
+
+// Studyo dropdown'unu en populer studyolarla doldur
+function populateSuggestStudios() {
+  var sel = document.getElementById('lib-studio-suggest');
+  if (!sel || sel.options.length > 1) return;
+  var counts = {};
+  for (var i = 0; i < LIBRARY.length; i++) {
+    var s = LIBRARY[i].studio;
+    if (!s || s === 'Unknown' || s.trim() === '') continue;
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  var arr = Object.keys(counts).map(function(k) { return [k, counts[k]]; });
+  arr.sort(function(a, b) { return b[1] - a[1]; });
+  var top = arr.slice(0, 60).sort(function(a, b) { return a[0].localeCompare(b[0]); });
+  sel.innerHTML = '<option value="">Studyoya gore...</option>' +
+    top.map(function(x) { return '<option value="' + escapeHtml(x[0]) + '">' + escapeHtml(x[0]) + ' (' + x[1] + ')</option>'; }).join('');
+}
+
+// ========== LISTEDEN ONERI ==========
+function suggestFromList(mode) {
+  var pool = AppState.animeList.slice();
+  var label = 'Listenden Oneri';
+  if (mode === 'beklemede') { pool = pool.filter(function(a){ return a.status === 'Beklemede'; }); label = 'Izlenecekler Arasindan'; }
+  else if (mode === 'izleniyor') { pool = pool.filter(function(a){ return a.status === 'Izleniyor'; }); label = 'Izlediklerin Arasindan'; }
+  else if (mode === 'top') {
+    pool = pool.filter(function(a){ return (parseFloat(a.overall) || 0) >= 7; });
+    if (pool.length === 0) pool = AppState.animeList.slice().sort(function(a,b){ return (parseFloat(b.overall)||0)-(parseFloat(a.overall)||0); }).slice(0, 5);
+    label = 'En Begendiklerinden';
+  }
+  renderListSuggestion(pickRandom(pool), label, 'result-list');
+}
+function suggestFromListType(type) {
+  var pool = AppState.animeList.filter(function(a){ return a.type === type; });
+  renderListSuggestion(pickRandom(pool), typeLabel(type) + ' Onerisi', 'result-list');
+  var sel = document.getElementById('list-type-suggest'); if (sel) sel.value = '';
+}
+function renderListSuggestion(item, label, targetId) {
+  var box = document.getElementById(targetId);
+  if (!item) {
+    box.innerHTML = '<div class="suggest-empty">Bu kritere uygun animasyon listende yok. Once kutuphaneden ekle!</div>';
+    return;
+  }
+  var overall = parseFloat(item.overall) || 0;
+  box.innerHTML = '<div class="suggest-card">' +
+    '<div class="suggest-label">' + escapeHtml(label) + '</div>' +
+    '<div class="suggest-name">' + escapeHtml(item.name) + '</div>' +
+    '<div class="suggest-meta">' +
+      '<span>' + typeLabel(item.type) + '</span>' +
+      '<span>' + escapeHtml(item.status || '-') + '</span>' +
+      (overall > 0 ? '<span>&#11088; ' + overall.toFixed(1) + '/10</span>' : '') +
+      (item.episodes ? '<span>' + item.episodes + ' bolum</span>' : '') +
+    '</div>' +
+    (item.comment ? '<div class="suggest-desc">"' + escapeHtml(item.comment) + '"</div>' : '') +
+    '<div class="suggest-actions">' +
+      '<button class="btn btn-secondary" onclick="suggestFromList(\'all\')">&#127922; Baska Oner</button>' +
+      '<button class="btn btn-primary" onclick="switchTab(\'list\');editAnime(\'' + escapeHtml(item.id) + '\')">&#9998; Duzenle / Puanla</button>' +
+    '</div></div>';
+}
+
+// ========== KUTUPHANEDEN ONERI ==========
+function suggestFromLibrary(opts) {
+  opts = opts || {};
+  var pool = LIBRARY.filter(function(a) {
+    if (opts.type && a.type !== opts.type) return false;
+    if (opts.studio && a.studio !== opts.studio) return false;
+    if (inMyList(a.name)) return false;
+    return true;
+  });
+  var label = 'Kutuphaneden Yeni';
+  if (opts.type) label = typeLabel(opts.type) + ' Onerisi';
+  if (opts.studio) label = escapeHtml(opts.studio) + ' Yapimi';
+  renderLibrarySuggestion(pickRandom(pool), label, opts);
+  // dropdown'lari sifirla
+  var s1 = document.getElementById('lib-studio-suggest'); if (s1 && !opts.studio) s1.value = '';
+  var s2 = document.getElementById('lib-era-suggest'); if (s2) s2.value = '';
+}
+function suggestByEra(range) {
+  var min, max;
+  if (range === '2020') { min = 2020; max = 9999; }
+  else { var p = range.split('-'); min = parseInt(p[0]); max = parseInt(p[1]); }
+  var pool = LIBRARY.filter(function(a) {
+    var y = parseInt(a.year);
+    if (isNaN(y)) return false;
+    if (y < min || y > max) return false;
+    if (inMyList(a.name)) return false;
+    return true;
+  });
+  renderLibrarySuggestion(pickRandom(pool), (range === '2020' ? '2020+' : range) + ' Donemi', { era: range });
+  var sel = document.getElementById('lib-era-suggest'); if (sel) sel.value = '';
+}
+function renderLibrarySuggestion(item, label, opts) {
+  var box = document.getElementById('result-library');
+  if (!item) {
+    box.innerHTML = '<div class="suggest-empty">Bu kritere uygun (ve listende olmayan) yapim bulunamadi.</div>';
+    return;
+  }
+  var retryAttr = JSON.stringify(opts || {}).replace(/"/g, '&quot;');
+  box.innerHTML = '<div class="suggest-card" style="border-color:#764ba2;">' +
+    '<div class="suggest-label" style="color:#764ba2;">' + label + '</div>' +
+    '<div class="suggest-name">' + escapeHtml(item.name) + '</div>' +
+    '<div class="suggest-meta">' +
+      '<span>' + typeLabel(item.type) + '</span>' +
+      (item.year ? '<span>' + item.year + '</span>' : '') +
+      (item.studio && item.studio !== 'Unknown' ? '<span>' + escapeHtml(item.studio) + '</span>' : '') +
+    '</div>' +
+    (item.desc ? '<div class="suggest-desc">' + escapeHtml(item.desc) + '</div>' : '') +
+    '<div class="suggest-actions">' +
+      '<button class="btn btn-secondary" onclick="suggestFromLibrary(JSON.parse(this.getAttribute(\'data-opts\')))" data-opts="' + retryAttr + '">&#127922; Baska Oner</button>' +
+      '<button class="btn btn-primary" onclick="addFromLibrary(\'' + item.id + '\');suggestFromLibrary(JSON.parse(this.getAttribute(\'data-opts\')))" data-opts="' + retryAttr + '">&#10133; Listeme Ekle</button>' +
+    '</div></div>';
+}
+
+// ========== MINI OYUN: BU MU SU MU (Eleme) ==========
+var VsGame = { queue: [], current: null, round: 0 };
+function startVsGame() {
+  var pool = AppState.animeList.slice();
+  if (pool.length < 2) {
+    document.getElementById('vs-arena-wrap').innerHTML = '<div class="suggest-empty">Eleme oyunu icin listende en az 2 animasyon olmali.</div>';
+    return;
+  }
+  // karistir
+  for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  VsGame.queue = pool;
+  VsGame.current = VsGame.queue.shift();
+  VsGame.round = 0;
+  nextVsRound();
+}
+function nextVsRound() {
+  var wrap = document.getElementById('vs-arena-wrap');
+  if (VsGame.queue.length === 0) {
+    wrap.innerHTML = '<div class="vs-winner-box"><div class="suggest-label">&#127942; Kazanan / Favorin</div>' +
+      '<div class="suggest-name" style="font-size:24px;">' + escapeHtml(VsGame.current.name) + '</div>' +
+      '<div class="suggest-meta" style="justify-content:center;"><span>' + typeLabel(VsGame.current.type) + '</span>' +
+      ((parseFloat(VsGame.current.overall)||0) > 0 ? '<span>&#11088; ' + (parseFloat(VsGame.current.overall)).toFixed(1) + '</span>' : '') + '</div>' +
+      '<div style="margin-top:15px;"><button class="btn btn-primary" onclick="startVsGame()">&#128260; Tekrar Oyna</button></div></div>';
+    return;
+  }
+  VsGame.round++;
+  var challenger = VsGame.queue.shift();
+  wrap.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;margin-bottom:12px;">Tur ' + VsGame.round + ' &middot; Kalan: ' + VsGame.queue.length + '</div>' +
+    '<div class="vs-arena">' +
+    vsCardHtml(VsGame.current, 'left') +
+    '<div class="vs-divider">VS</div>' +
+    vsCardHtml(challenger, 'right') +
+    '</div>';
+  wrap._challenger = challenger;
+}
+function vsCardHtml(item, side) {
+  return '<div class="vs-card" onclick="pickVs(\'' + side + '\')">' +
+    '<div class="vs-name">' + escapeHtml(item.name) + '</div>' +
+    '<div class="vs-info">' + typeLabel(item.type) + ((parseFloat(item.overall)||0) > 0 ? ' &middot; &#11088; ' + parseFloat(item.overall).toFixed(1) : '') + '</div></div>';
+}
+function pickVs(side) {
+  var wrap = document.getElementById('vs-arena-wrap');
+  if (side === 'right') VsGame.current = wrap._challenger;
+  nextVsRound();
+}
+
+// ========== MINI OYUN: KARAR VERICI ==========
+function spinDecision(mode) {
+  var disp = document.getElementById('decision-display');
+  var result = '';
+  if (mode === 'yesno') {
+    var answers = ['&#9989; Evet, kesinlikle izle!', '&#10060; Hayir, bugun olmaz.', '&#129300; Belki yarin...', '&#128064; Once fragmanina bak.', '&#9989; Neden olmasin, basla!'];
+    result = pickRandom(answers);
+  } else if (mode === 'list') {
+    var li = pickRandom(AppState.animeList);
+    result = li ? '&#127909; ' + escapeHtml(li.name) : 'Listen bos!';
+  } else {
+    var notInList = LIBRARY.filter(function(a){ return !inMyList(a.name); });
+    var lib = pickRandom(notInList);
+    result = lib ? '&#127909; ' + escapeHtml(lib.name) + ' <span style="color:var(--text-muted);font-size:14px;">(' + typeLabel(lib.type) + (lib.year ? ', ' + lib.year : '') + ')</span>' : 'Kutuphane bos!';
+  }
+  // kisa "donme" animasyonu efekti
+  disp.style.opacity = '0.3';
+  var ticks = 0;
+  var iv = setInterval(function() {
+    ticks++;
+    disp.style.opacity = (ticks % 2 === 0) ? '0.4' : '0.8';
+    if (ticks >= 6) {
+      clearInterval(iv);
+      disp.style.opacity = '1';
+      disp.innerHTML = result;
+    }
+  }, 70);
+}
+
+// ========== DARK MODE ==========
+function toggleDark() {
+  var b = document.body;
+  b.classList.toggle('dark');
+  var btn = document.getElementById('dark-toggle');
+  btn.innerHTML = b.classList.contains('dark') ? '&#127774; Aydinlik' : '&#127769; Karanlik';
+}
+
+// ========== RAPOR ==========
+function generateReport() {
+  var box = document.getElementById('report-content');
+  var list = AppState.animeList;
+  if (list.length === 0) {
+    box.innerHTML = '<div class="report-section-note">Heniz listen bos. Rapori gormek icin once animasyon ekle.</div>';
+    return;
+  }
+
+  // Temel istatistikler
+  var total = list.length;
+  var scored = list.filter(function(a){ return parseFloat(a.overall) > 0; });
+  var avgOverall = scored.length > 0 ? (scored.reduce(function(s,a){return s+parseFloat(a.overall);},0) / scored.length) : 0;
+  var best = scored.length > 0 ? Math.max.apply(null, scored.map(function(a){return parseFloat(a.overall);})) : 0;
+  var worst = scored.length > 0 ? Math.min.apply(null, scored.map(function(a){return parseFloat(a.overall);})) : 0;
+  var bestItem = scored.find(function(a){ return parseFloat(a.overall) === best; });
+  var worstItem = scored.find(function(a){ return parseFloat(a.overall) === worst; });
+
+  // Tur dagilimi
+  var typeCount = {};
+  var statusCount = {};
+  var totalEp = 0;
+  list.forEach(function(a){
+    var t = a.type || 'Bilinmiyor';
+    typeCount[t] = (typeCount[t] || 0) + 1;
+    var s = a.status || 'Bilinmiyor';
+    statusCount[s] = (statusCount[s] || 0) + 1;
+    if (a.episodes) totalEp += parseInt(a.episodes) || 0;
+  });
+
+  // Kutuphane baglantisi: studyo tespiti (isim eslesmesi ile)
+  var studioCount = {};
+  var decadeCount = {};
+  list.forEach(function(a){
+    var libMatch = LIBRARY.find(function(l){ return l.name.toLowerCase().trim() === (a.name || '').toLowerCase().trim(); });
+    if (libMatch) {
+      if (libMatch.studio && libMatch.studio !== 'Unknown') {
+        studioCount[libMatch.studio] = (studioCount[libMatch.studio] || 0) + 1;
+      }
+      var y = parseInt(libMatch.year);
+      if (!isNaN(y)) {
+        var dec = Math.floor(y / 10) * 10;
+        decadeCount[dec] = (decadeCount[dec] || 0) + 1;
+      }
+    }
+  });
+
+  // En cok izlenen studio
+  var topStudio = Object.keys(studioCount).sort(function(a,b){ return studioCount[b] - studioCount[a]; })[0] || 'Belirlenemedi';
+
+  // Rapor karti olusturma yardimcisi
+  function card(icon, title, value, sub) {
+    return '<div class="report-card"><div class="report-card-header"><span class="report-card-icon">' + icon + '</span><span class="report-card-title">' + title + '</span></div><div class="report-card-value">' + value + '</div>' + (sub ? '<div class="report-card-sub">' + sub + '</div>' : '') + '</div>';
+  }
+
+  var html = '<div class="report-grid">';
+  html += card('&#128202;', 'Toplam Animasyon', total, 'Listen buyuyor!');
+  html += card('&#127919;', 'Ortalama Puan', avgOverall > 0 ? avgOverall.toFixed(1) + '/10' : '-', scored.length + ' puanli animasyon');
+  html += card('&#128081;', 'En Yuksek', best > 0 ? best.toFixed(1) + '/10' : '-', bestItem ? escapeHtml(bestItem.name) : '');
+  html += card('&#128169;', 'En Dusuk', worst > 0 ? worst.toFixed(1) + '/10' : '-', worstItem ? escapeHtml(worstItem.name) : '');
+  html += card('&#127917;', 'Toplam Bolum', totalEp > 0 ? totalEp : '-', 'Toplam izlenen bolum sayisi');
+  html += card('&#127917;', 'En Cok Izlenen Studio', escapeHtml(topStudio), studioCount[topStudio] ? studioCount[topStudio] + ' animasyon' : '');
+  html += '</div>';
+
+  // Tur dagilimi
+  var typeOrder = ['Movie','Series','OVA','ONA','Special'];
+  html += '<div class="discover-section"><div class="discover-section-title">&#128202; Tur Dagilimi</div>';
+  typeOrder.forEach(function(t){
+    if (typeCount[t]) {
+      var pct = (typeCount[t] / total * 100).toFixed(0);
+      html += '<div class="report-row"><span class="report-row-name">' + typeLabel(t) + '</span><span class="report-row-value">' + typeCount[t] + ' (' + pct + '%)</span></div>' +
+        '<div class="report-bar-bg"><div class="report-bar-fill" style="width:' + pct + '%;"></div></div>';
+    }
+  });
+  html += '</div>';
+
+  // Durum dagilimi
+  html += '<div class="discover-section"><div class="discover-section-title">&#128204; Durum Dagilimi</div>';
+  ['Izleniyor','Tamamlandi','Beklemede','Birakildi'].forEach(function(s){
+    if (statusCount[s]) {
+      var pct = (statusCount[s] / total * 100).toFixed(0);
+      html += '<div class="report-row"><span class="report-row-name">' + getStatusEmoji(s) + ' ' + s + '</span><span class="report-row-value">' + statusCount[s] + ' (' + pct + '%)</span></div>' +
+        '<div class="report-bar-bg"><div class="report-bar-fill" style="width:' + pct + '%;"></div></div>';
+    }
+  });
+  html += '</div>';
+
+  // Donem dagilimi (kutuphane verisi ile)
+  if (Object.keys(decadeCount).length > 0) {
+    html += '<div class="discover-section"><div class="discover-section-title">&#128197; Yillara Gore Dagilim</div>';
+    Object.keys(decadeCount).sort().forEach(function(d){
+      var pct = (decadeCount[d] / total * 100).toFixed(0);
+      html += '<div class="report-row"><span class="report-row-name">' + d + 'lar</span><span class="report-row-value">' + decadeCount[d] + ' (' + pct + '%)</span></div>' +
+        '<div class="report-bar-bg"><div class="report-bar-fill" style="width:' + pct + '%;"></div></div>';
+    });
+    html += '</div>';
+  }
+
+  // En yuksek puanlilar
+  var top5 = list.slice().sort(function(a,b){ return (parseFloat(b.overall)||0) - (parseFloat(a.overall)||0); }).slice(0, 5);
+  if (top5.length > 0) {
+    html += '<div class="discover-section"><div class="discover-section-title">&#129351; En Yuksek Puanlilar</div><table class="report-table"><thead><tr><th>#</th><th>Animasyon</th><th>Tur</th><th>Puan</th></tr></thead><tbody>';
+    top5.forEach(function(a, i){
+      html += '<tr><td>' + (i+1) + '</td><td><strong>' + escapeHtml(a.name || '') + '</strong></td><td>' + typeLabel(a.type) + '</td><td>' + (parseFloat(a.overall)||0).toFixed(1) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  box.innerHTML = html;
+}
+
+// ========== ELO SAVASI ==========
+var EloState = { ratings: {}, pairs: [], current: null, totalRounds: 0 };
+
+function startEloGame() {
+  var list = AppState.animeList;
+  if (list.length < 2) {
+    document.getElementById('elo-arena-wrap').innerHTML = '<div class="suggest-empty">En az 2 animasyon gerekli.</div>';
+    return;
+  }
+  // Baslangic puani 1500
+  list.forEach(function(a){
+    if (!EloState.ratings[a.id]) EloState.ratings[a.id] = 1500;
+  });
+  EloState.pairs = list.slice();
+  shuffleArray(EloState.pairs);
+  EloState.current = 0;
+  EloState.totalRounds = 0;
+  nextEloRound();
+}
+
+function shuffleArray(arr) {
+  for (var i = arr.length-1; i > 0; i--) {
+    var j = Math.floor(Math.random()*(i+1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+}
+
+function nextEloRound() {
+  var wrap = document.getElementById('elo-arena-wrap');
+  var list = AppState.animeList;
+  if (list.length < 2) { wrap.innerHTML = '<div class="suggest-empty">Listede yeterli animasyon yok.</div>'; return; }
+
+  // Rastgele 2 farkli sec
+  var a, b;
+  var tries = 0;
+  do {
+    a = pickRandom(list);
+    b = pickRandom(list);
+    tries++;
+  } while (a.id === b.id && tries < 50);
+  if (a.id === b.id) { wrap.innerHTML = '<div class="suggest-empty">Yeterince farkli animasyon yok.</div>'; return; }
+
+  EloState.current = { a: a, b: b };
+  var ra = EloState.ratings[a.id] || 1500;
+  var rb = EloState.ratings[b.id] || 1500;
+
+  wrap.innerHTML =
+    '<div class="elo-progress">Toplam karsilastirma: ' + EloState.totalRounds + ' &middot; ' +
+    'Oy vererek siralamani netlestir!</div>' +
+    '<div class="vs-arena" style="position:relative;">' +
+    eloCardHtml(a, ra, 'left') +
+    '<div class="vs-divider">VS</div>' +
+    eloCardHtml(b, rb, 'right') +
+    '</div>' +
+    '<div class="elo-stats"><span>' + escapeHtml(a.name) + ': ' + ra + ' puan</span><span>' + escapeHtml(b.name) + ': ' + rb + ' puan</span></div>' +
+    '<div class="elo-rank" id="elo-rank"></div>';
+  wrap._eloA = a;
+  wrap._eloB = b;
+  showEloRanking();
+}
+
+function eloCardHtml(item, rating, side) {
+  var overall = parseFloat(item.overall) || 0;
+  return '<div class="vs-card" onclick="pickElo(\'' + side + '\')">' +
+    '<div class="vs-name">' + escapeHtml(item.name) + '</div>' +
+    '<div class="vs-info">' + typeLabel(item.type) + (overall > 0 ? ' &middot; &#11088; ' + overall.toFixed(1) : '') + '</div>' +
+    '<div class="vs-info" style="margin-top:6px;color:var(--accent);font-weight:700;">ELO: ' + rating + '</div></div>';
+}
+
+function pickElo(side) {
+  var wrap = document.getElementById('elo-arena-wrap');
+  var winner = side === 'left' ? wrap._eloA : wrap._eloB;
+  var loser = side === 'left' ? wrap._eloB : wrap._eloA;
+  var rw = EloState.ratings[winner.id] || 1500;
+  var rl = EloState.ratings[loser.id] || 1500;
+
+  // ELO hesaplama
+  var expectedW = 1 / (1 + Math.pow(10, (rl - rw) / 400));
+  var expectedL = 1 / (1 + Math.pow(10, (rw - rl) / 400));
+  var K = 32;
+  var newRw = rw + K * (1 - expectedW);
+  var newRl = rl + K * (0 - expectedL);
+
+  EloState.ratings[winner.id] = Math.round(newRw);
+  EloState.ratings[loser.id] = Math.round(newRl);
+  EloState.totalRounds++;
+  nextEloRound();
+}
+
+function showEloRanking() {
+  var rankDiv = document.getElementById('elo-rank');
+  if (!rankDiv) return;
+  var sorted = Object.keys(EloState.ratings).map(function(id){
+    return { id: id, rating: EloState.ratings[id], name: (AppState.animeList.find(function(a){ return a.id === id; }) || {}).name || '?' };
+  }).sort(function(a,b){ return b.rating - a.rating; });
+
+  rankDiv.innerHTML = '<div style="font-weight:700;font-size:14px;color:var(--text-secondary);margin-bottom:8px;">&#127942; Guncel Siralama</div>' +
+    sorted.slice(0, 10).map(function(item, i){
+      return '<div class="elo-item"><span class="elo-rank-num">' + (i+1) + '</span><span class="elo-name">' + escapeHtml(item.name) + '</span><span class="elo-score">' + item.rating + '</span></div>';
+    }).join('');
+}
+
+function resetEloGame() {
+  EloState = { ratings: {}, pairs: [], current: null, totalRounds: 0 };
+  document.getElementById('elo-arena-wrap').innerHTML = '<div class="suggest-empty">Siralama sifirlandi! Yeniden baslamak icin "Oyunu Baslat" butonuna bas.</div>';
+}
+
+// ========== BUGUN NE IZLESEM? (Sihirbaz) ==========
+var WizardState = { step: 0, prefs: {} };
+
+function startWizard() {
+  WizardState = { step: 0, prefs: {} };
+  showWizardStep();
+}
+
+function showWizardStep() {
+  var wrap = document.getElementById('wizard-wrap');
+  var s = WizardState.step;
+
+  if (s === 0) {
+    WizardState.prefs = {};
+    wrap.innerHTML = '<div class="wizard-step"><div class="wizard-question">&#128197; Ne kadar vaktin var?</div><div class="wizard-options">' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'time\',\'short\')">&#9200; 30 dk\'dan az</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'time\',\'medium\')">&#128338; 1-2 saat</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'time\',\'long\')">&#127908; 2+ saat</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'time\',\'any\')">&#128175; Fark etmez</button></div></div>';
+  } else if (s === 1) {
+    wrap.innerHTML = '<div class="wizard-step"><div class="wizard-question">&#127916; Ne tur izlemek istiyorsun?</div><div class="wizard-options">' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'type\',\'Movie\')">&#127910; Film</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'type\',\'Series\')">&#128250; TV Serisi</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'type\',\'OVA\')">&#128253; OVA</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'type\',\'ONA\')">&#128187; ONA</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'type\',\'any\')">&#128175; Fark etmez</button></div></div>';
+  } else if (s === 2) {
+    wrap.innerHTML = '<div class="wizard-step"><div class="wizard-question">&#128200; Hangi donem?</div><div class="wizard-options">' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'era\',\'new\')">&#127881; 2020+ (Yeni)</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'era\',\'mid\')">&#128200; 2010-2019</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'era\',\'old\')">&#128557; 2000-2009</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'era\',\'classic\')">&#127959; 1990-1999</button>' +
+      '<button class="wizard-opt" onclick="wizardAnswer(\'era\',\'any\')">&#128175; Fark etmez</button></div></div>';
+  } else if (s === 3) {
+    wizardFinish(wrap);
+  }
+}
+
+function wizardAnswer(key, val) {
+  WizardState.prefs[key] = val;
+  WizardState.step++;
+  showWizardStep();
+}
+
+function wizardFinish(wrap) {
+  var prefs = WizardState.prefs;
+  var pool = LIBRARY.filter(function(a){
+    // Listede olmayan
+    if (inMyList(a.name)) return false;
+    // Tur
+    if (prefs.type && prefs.type !== 'any' && a.type !== prefs.type) return false;
+    // Zaman
+    if (prefs.time && prefs.time !== 'any') {
+      if (prefs.time === 'short' && a.type !== 'Movie' && a.type !== 'ONA') return false;
+      if (prefs.time === 'long' && a.type !== 'Series' && a.type !== 'OVA') return false;
+    }
+    // Donem
+    if (prefs.era && prefs.era !== 'any') {
+      var y = parseInt(a.year);
+      if (isNaN(y)) return false;
+      if (prefs.era === 'new' && y < 2020) return false;
+      if (prefs.era === 'mid' && (y < 2010 || y > 2019)) return false;
+      if (prefs.era === 'old' && (y < 2000 || y > 2009)) return false;
+      if (prefs.era === 'classic' && (y < 1990 || y > 1999)) return false;
+    }
+    return true;
+  });
+
+  var item = pickRandom(pool);
+  if (!item) {
+    wrap.innerHTML = '<div class="wizard-step"><div class="wizard-question">&#128533; Kriterlerine uygun yapim bulamadim</div>' +
+      '<div class="wizard-options"><button class="wizard-opt" onclick="startWizard()">&#128260; Tekrar Dene</button></div></div>';
+    return;
+  }
+
+  wrap.innerHTML = '<div class="wizard-step">' +
+    '<div class="suggest-card" style="border-color:var(--success);">' +
+    '<div class="suggest-label" style="color:var(--success);">&#127881; Sana Onerimiz</div>' +
+    '<div class="suggest-name">' + escapeHtml(item.name) + '</div>' +
+    '<div class="suggest-meta">' +
+      '<span>' + typeLabel(item.type) + '</span>' +
+      (item.year ? '<span>' + item.year + '</span>' : '') +
+      (item.studio && item.studio !== 'Unknown' ? '<span>' + escapeHtml(item.studio) + '</span>' : '') +
+    '</div>' +
+    (item.desc ? '<div class="suggest-desc" style="font-style:normal;">' + escapeHtml(item.desc) + '</div>' : '') +
+    '<div class="suggest-actions">' +
+      '<button class="btn btn-secondary" onclick="startWizard()">&#127922; Tekrar Oner</button>' +
+      '<button class="btn btn-primary" onclick="addFromLibrary(\'' + item.id + '\');startWizard()">&#10133; Listeme Ekle</button>' +
+    '</div></div></div>';
+}
+
+// ========== STUDYO TAMAMLAMA ==========
+function populateCompletionStudios() {
+  var sel = document.getElementById('completion-studio-select');
+  if (!sel || sel.options.length > 1) return;
+  var counts = {};
+  for (var i = 0; i < LIBRARY.length; i++) {
+    var s = LIBRARY[i].studio;
+    if (!s || s === 'Unknown' || s.trim() === '') continue;
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  var arr = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
+  sel.innerHTML = '<option value="">Studyo sec...</option>' +
+    arr.slice(0, 80).map(function(x){ return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + ' (' + counts[x] + ' yapim)</option>'; }).join('');
+}
+
+function showCompletionStudio() {
+  var sel = document.getElementById('completion-studio-select');
+  var studio = sel ? sel.value : '';
+  var box = document.getElementById('completion-result');
+  if (!studio) { box.innerHTML = ''; return; }
+
+  var all = LIBRARY.filter(function(a){ return a.studio === studio; });
+  var watched = AppState.animeList.filter(function(my){
+    return all.some(function(l){ return l.name.toLowerCase().trim() === (my.name || '').toLowerCase().trim(); });
+  });
+  var pct = all.length > 0 ? Math.round(watched.length / all.length * 100) : 0;
+  var missing = all.filter(function(a){ return !inMyList(a.name); });
+
+  var html = '<div class="completion-progress">' +
+    '<div class="completion-pct">' + pct + '%</div>' +
+    '<div class="completion-text"><strong>' + watched.length + '/' + all.length + '</strong> izledin. ' +
+    (missing.length > 0 ? ('<span style="color:var(--text-muted);">' + missing.length + ' tane daha izlemen lazim!</span>') : 'Hepsini izlemisin!') +
+    '</div></div>';
+
+  // Izlenenler
+  if (watched.length > 0) {
+    html += '<div style="font-size:14px;font-weight:700;color:var(--success);margin-bottom:10px;">&#9989; Izlediklerin (' + watched.length + ')</div><div class="completion-list">';
+    watched.forEach(function(a){
+      html += '<span class="completion-chip watched">' + escapeHtml(a.name) + '</span>';
+    });
+    html += '</div>';
+  }
+
+  // Izlenmeyenler
+  if (missing.length > 0) {
+    html += '<div style="font-size:14px;font-weight:700;color:var(--accent);margin-top:16px;margin-bottom:10px;">&#128197; Izlemediklerin (' + missing.length + ') - Tikla ekle</div><div class="completion-list">';
+    missing.forEach(function(a){
+      html += '<span class="completion-chip missing" onclick="addFromLibrary(\'' + a.id + '\');showCompletionStudio();">' + escapeHtml(a.name) + '</span>';
+    });
+    html += '</div>';
+  }
+
+  if (pct >= 80) {
+    html += '<div style="text-align:center;padding:20px;margin-top:18px;font-size:18px;background:var(--success-soft);border-radius:12px;color:var(--success);font-weight:700;">&#127942; Bu studyoda neredeyse tamamladin! Harikasin!</div>';
+  }
+
+  box.innerHTML = html;
+}
+</script>
+</body>
+</html>
